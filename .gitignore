@@ -14,3 +14,7 @@ Legacy/
 Reference/
 tools/Output/
 AethelLib_commands*.txt
+tools/watermark.md
+tools/obfuscate_watermark.cjs
+tools/obfuscate_watermark.ps1
+**/__pycache__/
