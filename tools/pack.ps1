@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Path $RP_Temp -Force | Out-Null
 
 # 1. Copy Behavior Pack assets
 Write-Host "[Packager] Copying Behavior Pack assets..." -ForegroundColor Cyan
-$BP_Files = @("manifest.json", "pack_icon.png", "scripts", "entities")
+$BP_Files = @("manifest.json", "pack_icon.png", "scripts", "entities", "LICENSE", "LICENSE")
 foreach ($Item in $BP_Files) {
     $Source = Join-Path $ProjectRoot $Item
     if (Test-Path $Source) {
@@ -48,6 +48,15 @@ Write-Host "[Packager] Copying Resource Pack assets..." -ForegroundColor Cyan
 $RP_Source = Join-Path $ProjectRoot "AethelLib (RP)"
 if (Test-Path $RP_Source) {
     Copy-Item -Path "$RP_Source\*" -Destination $RP_Temp -Recurse -Force
+}
+
+# Copy licenses to Resource Pack
+$LicenseFiles = @("LICENSE", "LICENSE")
+foreach ($License in $LicenseFiles) {
+    $Source = Join-Path $ProjectRoot $License
+    if (Test-Path $Source) {
+        Copy-Item -Path $Source -Destination $RP_Temp -Force
+    }
 }
 
 # 3. Create .mcpack files using ZipFile (produces standard ZIP, not ZIP64)
