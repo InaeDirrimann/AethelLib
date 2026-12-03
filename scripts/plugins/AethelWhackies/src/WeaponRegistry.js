@@ -34,7 +34,8 @@ class WeaponRegistryService {
         this._applyingBonus = true;
         try {
             victim.applyDamage(amount, options);
-        } catch (_) {
+        } catch (dmgErr) {
+            console.warn(`[WeaponRegistry] applyBonusDamage failed: ${dmgErr}`);
         } finally {
             this._applyingBonus = false;
         }
@@ -61,8 +62,8 @@ class WeaponRegistryService {
     }
 
     init(context) {
-        // Event hook: Hurt listener to execute custom attack hooks with strict re-entrancy guard
-        context.world.beforeEvents.entityHurt.subscribe((event) => {
+        // Event hook: Hurt listener to execute custom attack hooks (afterEvents runs outside restricted-execution mode)
+        context.world.afterEvents.entityHurt.subscribe((event) => {
             if (this._applyingBonus) return; // Prevent infinite damage feedback loops!
 
             try {

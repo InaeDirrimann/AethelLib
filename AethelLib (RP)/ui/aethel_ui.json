@@ -1,4 +1,4 @@
-﻿{
+{
   "namespace": "aethel_ui",
 
   /* BASE COMPONENTS */
@@ -34,33 +34,6 @@
     ]
   },
 
-  /* ALIASES FOR LEGACY/SCRATCH COMPATIBILITY */
-  "aero_label": {
-    "type": "label",
-    "offset": [7, 10],
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "color": [1.0, 0.84, 0.0],
-    "layer": 5
-  },
-
-  "aero_button": {
-    "type": "button",
-    "size": [32, 32],
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.form_button_click",
-        "mapping_type": "pressed"
-      }
-    ]
-  },
-
-  "aero_glass_panel": {
-    "type": "panel",
-    "size": ["100%", "100%"]
-  },
-
   "aethel_button": {
     "type": "button",
     "size": [32, 32],
@@ -80,7 +53,7 @@
       {
         "default": {
           "type": "image",
-          "texture": "textures/ui/button_default",
+          "texture": "textures/ui/button_borderless_light",
           "size": [32, 32],
           "controls": [
             {
@@ -106,7 +79,7 @@
       {
         "hover": {
           "type": "image",
-          "texture": "textures/ui/button_hover",
+          "texture": "textures/ui/button_borderless_lighthover",
           "size": [32, 32],
           "controls": [
             {
@@ -132,7 +105,7 @@
       {
         "pressed": {
           "type": "image",
-          "texture": "textures/ui/button_indent",
+          "texture": "textures/ui/button_borderless_lightpressed",
           "size": [32, 32],
           "controls": [
             {

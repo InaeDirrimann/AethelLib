@@ -42,20 +42,24 @@ export class PermissionManager {
         return this.#instance
     }
     
-    /** Starts background cache pruning. Binds disconnect listener to invalidate player cache to prevent ID-hijacking. */
+    /** Constructor intentionally side-effect-free for early-execution safety. */
     constructor() {
-        this.startCleanupTask()
-        
-        // Clear permission cache on player disconnect to prevent ID-reuse hijacking and memory leaks!
-        Kernel.world.afterEvents.playerLeave.subscribe((ev) => {
-            this.invalidatePlayerCache(ev.playerId);
-            PermissionManager.#data.purgePlayer(ev.playerId);
-        });
+        this._listenersBound = false
     }
 
 
     /** Loads all rank definitions, flushes existing data, pre-computes inheritance trees. */
     init() {
+        if (!this._listenersBound) {
+            this._listenersBound = true
+            this.startCleanupTask()
+            // Clear permission cache on player disconnect to prevent ID-reuse hijacking and memory leaks!
+            Kernel.world.afterEvents.playerLeave.subscribe((ev) => {
+                this.invalidatePlayerCache(ev.playerId);
+                PermissionManager.#data.purgePlayer(ev.playerId);
+            });
+        }
+
         const RankStore = Kernel.get("rankStore")
         if (!RankStore) {
             console.error("[PermissionManager] FATAL: RankStore registry unreachable.");

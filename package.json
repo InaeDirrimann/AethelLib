@@ -9,12 +9,15 @@
     "lint:check": "eslint scripts/**/*.js",
     "build": "echo 'Build complete - ready for BDS testing'",
     "dev": "echo 'Start BDS server and connect for testing'",
-    "test": "node --test test/suite.test.js"
+    "test": "node --loader ./test/loader.js --test test/suite.test.js",
+    "test:bds": "node test/bds-runner.js"
   },
   "devDependencies": {
-    "@minecraft/server": "2.11.0-beta.1.26.50-preview.27",
-    "@minecraft/server-ui": "2.2.0",
-    "eslint": "^8.57.0"
+    "@minecraft/server": "^2.12.0-beta.1.26.60-stable",
+    "@minecraft/server-ui": "^2.4.0-beta.1.26.60-stable",
+    "@minecraft/vanilla-data": "^1.26.60",
+    "eslint": "^8.57.0",
+    "typescript": "^7.0.2"
   },
   "keywords": [
     "minecraft",

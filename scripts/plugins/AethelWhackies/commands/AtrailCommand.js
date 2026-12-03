@@ -13,11 +13,6 @@ const PRESETS = {
     triad: "minecraft:blue_flame_particle"
 };
 
-// Register cleanup handler to prevent memory leaks when players disconnect
-CleanupServiceInstance.registerCleanupHandler("atrail", (playerId) => {
-    activeTrails.delete(playerId);
-});
-
 export const AtrailCommand = {
     name: "atrail",
     aliases: ["trail"],
@@ -86,11 +81,17 @@ export const AtrailCommand = {
  * @param {import("../../../core/plugins/PluginManager.js").PluginContext} context
  */
 export function initTrailTicker(context) {
+    CleanupServiceInstance.registerCleanupHandler("atrail", (playerId) => {
+        activeTrails.delete(playerId);
+    });
+
     let molangVars = null;
     try {
         molangVars = new MolangVariableMap();
         molangVars.setVector3("variable.direction", { x: 0, y: 0.5, z: 0 });
-    } catch (_) {}
+    } catch (e) {
+        console.warn(`[AtrailCommand] MolangVariableMap init skipped: ${e}`);
+    }
 
     context.system.runInterval(() => {
         if (activeTrails.size === 0) return;
@@ -117,8 +118,12 @@ export function initTrailTicker(context) {
                         y: loc.y + 0.3,
                         z: loc.z
                     }, molangVars || undefined);
-                } catch (_) {}
+                } catch (particleErr) {
+                    console.warn(`[AtrailCommand] Particle spawn failed for ${player.name}: ${particleErr}`);
+                }
             }
-        } catch (_) {}
+        } catch (tickErr) {
+            console.warn(`[AtrailCommand] Trail ticker error: ${tickErr}`);
+        }
     }, 4); // 5Hz throttle: smooth enough for eyes, 80% fewer packets!
 }

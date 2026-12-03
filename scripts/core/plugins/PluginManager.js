@@ -43,7 +43,11 @@ export const PluginManager = {
                                 originalEvent.subscribe(callback);
                             }
                             const unsubscribe = () => {
-                                try { originalEvent.unsubscribe(callback); } catch(e) {}
+                                try {
+                                    originalEvent.unsubscribe(callback);
+                                } catch (e) {
+                                    console.warn(`[PluginManager] Failed unsubscribing event in ${manifest.id}: ${e}`);
+                                }
                                 const eventMap = activeListeners.get(callback);
                                 if (eventMap) {
                                     eventMap.delete(originalEvent);
@@ -63,10 +67,18 @@ export const PluginManager = {
                                 if (unsubscribe) {
                                     unsubscribe();
                                 } else {
-                                    try { originalEvent.unsubscribe(callback); } catch(e) {}
+                                    try {
+                                        originalEvent.unsubscribe(callback);
+                                    } catch (e) {
+                                        console.warn(`[PluginManager] Failed direct unsubscribe in ${manifest.id}: ${e}`);
+                                    }
                                 }
                             } else {
-                                try { originalEvent.unsubscribe(callback); } catch(e) {}
+                                try {
+                                    originalEvent.unsubscribe(callback);
+                                } catch (e) {
+                                    console.warn(`[PluginManager] Failed fallback unsubscribe in ${manifest.id}: ${e}`);
+                                }
                             }
                         }
                     };

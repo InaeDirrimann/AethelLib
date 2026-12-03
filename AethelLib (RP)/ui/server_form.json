@@ -1,11 +1,5 @@
 {
   "namespace": "server_form",
-  "imports": [
-    "ui/common.json",
-    "ui/common_dialogs.json",
-    "ui/aethel_ui.json",
-    "ui/modal.json"
-  ],
 
   "server_form_factory": {
     "type": "factory",
@@ -25,12 +19,17 @@
           "anchor_from": "center",
           "anchor_to": "center",
           "controls": [
-            { "main_bg@common_dialogs.main_panel": {} },
+            {
+              "main_bg@common.dialog_background_opaque": {
+                "size": ["100%", "100%"],
+                "layer": 1
+              }
+            },
             {
               "close_button@common.close_button": {
                 "anchor_from": "top_right",
                 "anchor_to": "top_right",
-                "offset": [0, 0],
+                "offset": [-3, 3],
                 "layer": 6
               }
             },
@@ -41,7 +40,7 @@
                 "offset": [14, 60],
                 "size": [324, 180],
                 "layer": 2,
-                "$scrolling_content": "server_form.grid_panel",
+                "$scrolling_content": "server_form.content_panel",
                 "$show_background": false
               }
             }
@@ -51,12 +50,12 @@
     ]
   },
 
-  "grid_panel": {
+  "content_panel": {
     "type": "panel",
     "size": [324, "100%c"],
     "controls": [
       {
-        "button_grid": {
+        "grid_large": {
           "type": "grid",
           "grid_dimensions": [9, 0],
           "size": [324, "100%c"],
@@ -64,7 +63,55 @@
           "anchor_to": "top_left",
           "grid_item_template": "aethel_ui.grid_item",
           "collection_name": "form_buttons",
-          "layer": 2
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '§a§e§l') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "grid_medium": {
+          "type": "grid",
+          "grid_dimensions": [6, 0],
+          "size": [220, "100%c"],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "grid_item_template": "aethel_ui.grid_item",
+          "collection_name": "form_buttons",
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '§a§e§m') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "standard_list": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [324, "100%c"],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "collection_name": "form_buttons",
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_property_name": "(((#title_text - '§a§e§l') = #title_text) and ((#title_text - '§a§e§m') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "factory": {
+            "name": "buttons",
+            "control_name": "@server_form.dynamic_button"
+          }
         }
       }
     ]

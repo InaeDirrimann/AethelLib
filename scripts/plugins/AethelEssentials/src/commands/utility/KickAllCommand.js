@@ -25,8 +25,12 @@ export const KickAllCommand = {
                 continue;
             }
             
-            try { p.runCommand(`kick "${p.name}" ${reason}`); } catch (e) {}
-            kicked++;
+            try {
+                p.runCommand(`kick "${p.name}" ${reason}`);
+                kicked++;
+            } catch (e) {
+                console.warn(`[KickAllCommand] Failed to kick ${p.name}: ${e}`);
+            }
         }
         
         player.sendMessage(`§a§l» §7Kicked ${kicked} players. Reason: ${reason}`);

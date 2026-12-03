@@ -49,17 +49,20 @@ export class Kernel {
     static get system() {
         if (!this.#systemProxy) {
             try {
-                this.#systemProxy = new Proxy(mc.system, {
-                    get(target, prop) {
+                const rawSystem = mc.system;
+                this.#systemProxy = new Proxy({}, {
+                    get(_dummyTarget, prop) {
                         if (prop === "currentTick") {
                             try {
-                                const tick = target.currentTick;
+                                const tick = rawSystem.currentTick;
                                 if (typeof tick === "number") return tick;
-                            } catch (e) {}
+                            } catch (e) {
+                                return Math.floor(Date.now() / 50);
+                            }
                             return Math.floor(Date.now() / 50);
                         }
-                        const val = Reflect.get(target, prop);
-                        if (typeof val === "function") return val.bind(target);
+                        const val = Reflect.get(rawSystem, prop);
+                        if (typeof val === "function") return val.bind(rawSystem);
                         return val;
                     }
                 });
@@ -143,8 +146,10 @@ export class Kernel {
 
                 let isValid = false;
                 try {
-                    isValid = target.isValid;
-                } catch (e) {}
+                    isValid = Boolean(target.isValid);
+                } catch (e) {
+                    isValid = false;
+                }
 
                 if (!isValid) {
                     if (prop === "isValid") return false;
@@ -168,7 +173,9 @@ export class Kernel {
                         if (typeof original === "function") {
                             return () => dummyVal;
                         }
-                    } catch (e) {}
+                    } catch (e) {
+                        return dummyVal;
+                    }
                     return dummyVal;
                 }
 
@@ -255,7 +262,9 @@ export class Kernel {
                 try {
                     const val = obj[prop];
                     if (val !== undefined && typeof val !== "function") return val;
-                } catch (_) {}
+                } catch (err) {
+                    console.warn(`[Kernel] Failed reading property '${String(prop)}' on disabled system '${id}': ${err}`);
+                }
 
                 // Any method call throws a FeatureDisabledError
                 return () => {

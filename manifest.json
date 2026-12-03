@@ -4,13 +4,13 @@
         "_generator": "Aethel Build System v2.1",
         "_maintainer": "Aethelgrad Studio",
         "_repository": "https://github.com/InaeDirrimann/AethelLib",
-        "_stability": "stable"
+        "_stability": "beta"
     },
     "format_version": 2,
     "header": {
         "description": "§7AethelLib v1.1.5\n§c[REQUIRED] Enable Beta APIs",
         "license": "GNU Affero General Public License",
-        "min_engine_version": [1, 26, 51],
+        "min_engine_version": [1, 26, 60],
         "name": "§6Aethel§fLib",
         "uuid": "c0953459-e159-42b6-9090-08b4825db606",
         "version": [1, 1, 5]
@@ -22,7 +22,7 @@
         },
         {
             "module_name": "@minecraft/server-ui",
-            "version": "2.2.0"
+            "version": "2.3.0"
         },
         {
             "uuid": "a7b8c9d0-1234-5678-90ab-cdef12345678",

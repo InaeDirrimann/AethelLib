@@ -1,39 +1,41 @@
 import { Kernel } from "../core/Kernel.js"
-import { RankSystem } from "../systems/social/ranks/RankSystem.js"
-import { ChatSystem } from "../systems/social/chat/ChatSystem.js"
-import { BanManager } from "../systems/admin/BanManager.js"
+import { RankSystem } from "../features/social/ranks/RankSystem.js"
+import { ChatSystem } from "../features/social/chat/ChatSystem.js"
+import { BanManager } from "../features/admin/BanManager.js"
 import { Database } from "../core/datastore/DatabaseManager.js"
-import { EconomyStore } from "../systems/economy/EconomyStore.js"
+import { JournaledDb } from "../core/datastore/JournaledDatabase.js"
+import { EconomyStore } from "../features/economy/EconomyStore.js"
 import { PlayerStore } from "../core/store/PlayerStore.js"
 import { WorldStore } from "../core/store/WorldStore.js"
-import { RankStore } from "../systems/social/ranks/RankStore.js"
+import { RankStore } from "../features/social/ranks/RankStore.js"
 import { StoreKeys } from "../core/store/StoreKeys.js"
 import { MessageStore } from "../core/store/MessageStore.js"
 import { PermissionManagerInstance } from "../core/permissions/PermissionManager.js"
-import { RankFormatter } from "../systems/social/ranks/RankFormatter.js"
-import { MuteStore } from "../systems/social/MuteStore.js"
+import { RankFormatter } from "../features/social/ranks/RankFormatter.js"
+import { MuteStore } from "../features/social/MuteStore.js"
 import { SignalBus } from "../core/signalbus/SignalBus.js"
-import { HomeStore } from "../systems/teleport/HomeStore.js"
-import { WarpStore } from "../systems/teleport/WarpStore.js"
-import { ChestShopStore } from "../systems/shop/ChestShopStore.js"
-import { PlaceholderProvider } from "../systems/placeholders/PlaceholderProvider.js"
-import { ClaimStore } from "../systems/protection/ClaimStore.js"
-import { FloatingTextStore } from "../systems/floatingtext/FloatingTextStore.js"
-import { TPAStore } from "../systems/tpa/TpaStore.js"
-import { TpaHandshake } from "../systems/tpa/TpaHandshake.js"
-import { TpaService } from "../systems/tpa/TpaService.js"
-import { TeleportService } from "../systems/teleport/TeleportService.js"
+import { HomeStore } from "../features/teleport/HomeStore.js"
+import { WarpStore } from "../features/teleport/WarpStore.js"
+import { ChestShopStore } from "../features/shop/ChestShopStore.js"
+import { PlaceholderProvider } from "../features/placeholders/PlaceholderProvider.js"
+import { ClaimStore } from "../features/protection/ClaimStore.js"
+import { FloatingTextStore } from "../features/floatingtext/FloatingTextStore.js"
+import { TPAStore } from "../features/tpa/TpaStore.js"
+import { TpaHandshake } from "../features/tpa/TpaHandshake.js"
+import { TpaService } from "../features/tpa/TpaService.js"
+import { TeleportService } from "../features/teleport/TeleportService.js"
 import { initPlayerCache } from "../utils/PlayerUtils.js"
-import { ShopStore } from "../systems/economy/ShopStore.js"
+import { ShopRegistry } from "../features/shop/ShopRegistry.js"
 import { MasterDispatcher } from "../core/events/MasterDispatcher.js"
-import { SpatialCache } from "../systems/protection/SpatialCache.js"
+import { SpatialCache } from "../features/protection/SpatialCache.js"
 import { SettingsStore } from "../core/store/SettingsStore.js"
-import { CommandHandler } from "../commands/base/CommandHandler.js"
+import { CommandHandler } from "../core/commands/CommandHandler.js"
 import { CleanupServiceInstance } from "../core/services/CleanupService.js"
-import { LogStore } from "../systems/general/LogStore.js"
-import { initShopConfirmation } from "../commands/shop/ShopConfirmation.js"
-import { init as initGodMode } from "../commands/admin/GodCommand.js"
-import { UIUtils } from "../ui/UIUtils.js"
+import { LogStore } from "../features/general/LogStore.js"
+import { initShopConfirmation } from "../features/shop/commands/ShopConfirmation.js"
+import { init as initGodMode } from "../features/admin/commands/GodCommand.js"
+import { UIUtils } from "../ui-kit/UIUtils.js"
+import { CacheManager } from "../core/cache/CacheManager.js"
 
 
 let isInitialized = false
@@ -57,7 +59,7 @@ export function init() {
 
     // Economy
     Kernel.register("economy",     EconomyStore)
-    Kernel.register("shopStore",   ShopStore)
+    Kernel.register("shopStore",   ShopRegistry)
     Kernel.register("chestShopStore", ChestShopStore)
 
     // Social & Permissions
@@ -86,7 +88,9 @@ export function init() {
     Kernel.register("logStore", LogStore)
 
     // Start event-driven subsystems
+    CacheManager.init()
     Database.initialize()
+    JournaledDb.init()
     PlayerStore.init()
     HomeStore.init()
     MasterDispatcher.init()

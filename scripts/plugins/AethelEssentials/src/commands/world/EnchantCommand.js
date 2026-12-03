@@ -10,7 +10,11 @@ export const EnchantCommand = {
         { name: "level", type: "number", optional: true }
     ],
     execute(data, player, args) {
-        const enchant = args[0].toLowerCase();
+        if (!args || !args[0]) {
+            player.sendMessage(`§c§l» §7Usage: ${this.usage}`);
+            return;
+        }
+        const enchant = String(args[0]).toLowerCase();
         const level = args[1] ? parseInt(args[1]) : 1;
         
         // Use runCommand because manipulating enchantments via scripting API 

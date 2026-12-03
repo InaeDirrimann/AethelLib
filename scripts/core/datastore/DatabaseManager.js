@@ -32,9 +32,12 @@ export class DatabaseManager {
             this.cleanupExpiredEntries()
         }, 20 * 60 * 20) 
 
-        Kernel.system.beforeEvents.shutdown.subscribe(() => {
-            this.flushAll()
-        })
+        const shutdownEvent = Kernel.system?.beforeEvents?.shutdown || Kernel.system?.beforeEvents?.watchdogTerminate
+        if (shutdownEvent && typeof shutdownEvent.subscribe === "function") {
+            shutdownEvent.subscribe(() => {
+                this.flushAll()
+            })
+        }
 
         // Recover WAL and run migration on boot!
         Kernel.system.run(async () => {
@@ -62,7 +65,7 @@ export class DatabaseManager {
             return this.delete(key)
         }
         try {
-            if (typeof key !== 'string' || !/^[a-zA-Z0-9_:.-]+$/.test(key)) {
+            if (typeof key !== 'string' || !/^[a-zA-Z0-9_:.,-]+$/.test(key)) {
                 console.error(`[DatabaseManager] Invalid key format: ${key}`)
                 return false
             }
@@ -450,7 +453,9 @@ export class DatabaseManager {
                                 // If the current active version has switched to deadVersion, DO NOT delete it!
                                 continue;
                             }
-                        } catch {}
+                        } catch (parseErr) {
+                            console.warn(`[DatabaseManager] Corrupt shard_index during ghost sweep for '${id}': ${parseErr}`);
+                        }
                     }
                     Kernel.world.setDynamicProperty(shardId, undefined);
                 }

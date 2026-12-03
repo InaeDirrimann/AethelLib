@@ -83,7 +83,9 @@ export const CommandManager = {
             try {
                 const staticRanks = DEFAULT_RANKS.map(r => r.id);
                 Registry.registerEnum("rank", staticRanks);
-            } catch (e2) { }
+            } catch (e2) {
+                console.error(`[CommandManager] Failed to register fallback rank enum: ${e2}`);
+            }
         }
 
 
@@ -169,8 +171,8 @@ export const CommandManager = {
             const def = Registry.get(name);
             if (!def) return;
 
-            if (def.chatRaw === true) {
-                console.log(`[CommandManager] Skipping native registration for chatRaw command: ${name}`);
+            if (def.chatRaw === true || (def.native === false && !def.params && !def.parameters)) {
+                console.log(`[CommandManager] Skipping native registration for chat-only command: ${name}`);
                 return;
             }
 
@@ -305,7 +307,7 @@ export const CommandManager = {
             }
 
             // Cooldown logic: stop players from spamming heavy SQL/DB database queries.
-            const cooldownSec = PM ? (PM.getPermission(player, "command.cooldown") ?? 0) : 0;
+            const cooldownSec = PM ? (Number(PM.getPermission(player, "cooldown.command") ?? PM.getPermission(player, "command.cooldown")) || 0) : 0;
             if (cooldownSec > 0) {
                 const now = Kernel.system.currentTick;
                 const last = player.getDynamicProperty("ae:last_cmd_tick") ?? 0;
@@ -472,7 +474,9 @@ export const CommandManager = {
                     return true;
                 }
             }
-        } catch (_) {}
+        } catch (tagErr) {
+            console.warn(`[CommandManager] Tag check failed in _checkAuth: ${tagErr}`);
+        }
         const PM = Kernel.get("permissions");
         if (!PM) {
             try {
@@ -582,8 +586,10 @@ export const CommandManager = {
                 if (aliasNames.has(lowerAlias)) continue;
                 aliasNames.add(lowerAlias);
 
-                // Re-register the alias mapping in the command registry
-                Registry.register(alias, def);
+                // Register the alias mapping only if not already mapped
+                if (!Registry.has(lowerAlias)) {
+                    Registry.register(alias, def);
+                }
             }
         }
 
@@ -602,7 +608,11 @@ export const CommandManager = {
      */
     shutdown() {
         if (this._startupTa) {
-            try { Kernel.system.beforeEvents.startup.unsubscribe(this._startupTa); } catch(e) {}
+            try {
+                Kernel.system.beforeEvents.startup.unsubscribe(this._startupTa);
+            } catch (e) {
+                console.warn(`[CommandManager] Failed to unsubscribe startup listener: ${e}`);
+            }
             this._startupTa = null;
         }
         this._isInitialized = false;

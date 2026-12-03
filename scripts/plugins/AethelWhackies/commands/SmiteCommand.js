@@ -33,7 +33,9 @@ export const SmiteCommand = {
                     try {
                         p.playSound("ambient.weather.thunder");
                         p.playSound("mob.evocation_illager.prepare_summon");
-                    } catch {}
+                    } catch (soundErr) {
+                        console.warn(`[SmiteCommand] Failed playing smite sound for ${p.name}: ${soundErr}`);
+                    }
                 }
             }
         } catch (e) {

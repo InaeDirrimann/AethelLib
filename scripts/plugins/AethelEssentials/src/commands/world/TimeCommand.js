@@ -9,7 +9,11 @@ export const TimeCommand = {
         { name: "value", type: "string", optional: false }
     ],
     execute(data, player, args) {
-        const val = args[0].toLowerCase();
+        if (!args || !args[0]) {
+            player.sendMessage(`§c§l» §7Usage: ${this.usage}`);
+            return;
+        }
+        const val = String(args[0]).toLowerCase();
         
         let ticks;
         if (val === "day") {
@@ -24,7 +28,12 @@ export const TimeCommand = {
             }
         }
         
-        try { player.runCommand(`time set ${ticks}`); } catch (e) {}
-        player.sendMessage(`§a§l» §7Time set to ${val}.`);
+        try {
+            player.runCommand(`time set ${ticks}`);
+            player.sendMessage(`§a§l» §7Time set to ${val}.`);
+        } catch (e) {
+            console.warn(`[TimeCommand] Failed to set time: ${e}`);
+            player.sendMessage(`§c§l» §7Failed to set time: ${e.message || e}`);
+        }
     }
 };

@@ -52,7 +52,7 @@ export const BountySystem = {
                 ? `\u00A76\u00A7l[Bounty] \u00A7cSYSTEM \u00A77placed an auto-bounty on \u00A7e${targetPlayer.name} \u00A77for \u00A7a$${amountNum.toLocaleString()}\u00A77! Total: \u00A7a$${total.toLocaleString()}`
                 : `\u00A76\u00A7l[Bounty] \u00A7e${creatorPlayerOrSystem.name} \u00A77placed a bounty on \u00A7e${targetPlayer.name} \u00A77for \u00A7a$${amountNum.toLocaleString()}\u00A77! Total: \u00A7a$${total.toLocaleString()}`;
             
-            const world = context.getService("world");
+            const world = context.world;
             if (world) {
                 world.getAllPlayers().forEach(p => p.sendMessage(msg));
             }
@@ -93,7 +93,7 @@ export const BountySystem = {
             BountyData.save(context);
 
             const msg = `\u00A76\u00A7l[Bounty] \u00A7e${killerPlayer.name} \u00A77has claimed the bounty on \u00A7e${victimName} \u00A77and pocketed \u00A7a$${amount.toLocaleString()}\u00A77!`;
-            const world = context.getService("world");
+            const world = context.world;
             if (world) {
                 world.getAllPlayers().forEach(p => p.sendMessage(msg));
             }

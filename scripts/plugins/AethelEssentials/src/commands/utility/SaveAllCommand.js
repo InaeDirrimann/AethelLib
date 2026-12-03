@@ -1,4 +1,5 @@
 import { Database } from "../../../../../core/datastore/DatabaseManager.js";
+import { JournaledDb } from "../../../../../core/datastore/JournaledDatabase.js";
 export const SaveAllCommand = {
     name: "save-all",
     description: "Force save all database and world data",
@@ -12,17 +13,17 @@ export const SaveAllCommand = {
         
         try {
             // Flush all database caches immediately
+            if (typeof JournaledDb?.flush === "function") {
+                JournaledDb.flush();
+            }
             Database.flushAll();
-            
-            // Note: We avoid running `save-all` as a runCommand directly because 
-            // in some versions of BDS it requires server console/op permissions 
-            // that scripting doesn't always inherit correctly, but we'll attempt it 
-            // as a secondary measure.
             
             this.context.system.run(() => {
                 try {
-                     /* try */ player.runCommand("save-all");
-                } catch(e) {}
+                    player.runCommand("save-all");
+                } catch (e) {
+                    console.warn(`[SaveAllCommand] Native save-all command unsupported in script context: ${e}`);
+                }
             });
             
             player.sendMessage("§a§l» §7Global save complete.");

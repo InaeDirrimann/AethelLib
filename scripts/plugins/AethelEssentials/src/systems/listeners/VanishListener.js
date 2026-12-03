@@ -15,7 +15,11 @@ export const VanishListener = {
                 // Initial spawn event fires very early, defer application slightly
                 this._context.system.runTimeout(() => {
                     if (player.isValid) {
-                        try { player.runCommand("effect @s invisibility 99999 1 true"); } catch (e) {}
+                        try {
+                            player.runCommand("effect @s invisibility 99999 1 true");
+                        } catch (e) {
+                            console.warn(`[VanishListener] Failed re-applying vanish effect to ${player.name}: ${e}`);
+                        }
                         player.sendMessage("§8[§7Vanish§8] §fYou are still vanished.");
                     }
                 }, 10);

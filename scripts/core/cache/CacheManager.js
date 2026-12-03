@@ -16,6 +16,27 @@ export class CacheManager {
     static #caches = new Map()
     // handle for the global cleanup timer that sweeps all caches.
     static #globalCleanupInterval = null
+    static #initialized = false
+
+    static init() {
+        if (CacheManager.#initialized) return
+        CacheManager.#initialized = true
+        for (const [name, cacheMeta] of CacheManager.#caches) {
+            if (!cacheMeta.cleanup) {
+                cacheMeta.cleanup = system.runInterval(() => {
+                    const meta = CacheManager.#caches.get(name)
+                    if (meta) {
+                        const cleaned = CacheManager.#cleanupCache(meta.cache, meta.accessOrder, meta.options.ttl, meta.options.maxSize)
+                        if (cleaned > 0) {
+                            meta.stats.cleanups++
+                            meta.stats.deletes += cleaned
+                        }
+                    }
+                }, Math.max(1, Math.floor(cacheMeta.options.cleanupInterval / 50)))
+            }
+        }
+        CacheManager.#startGlobalCleanup()
+    }
     
     // ----------------------------------------------------------------------------
     // | method: createCache                                                      |
@@ -64,7 +85,7 @@ export class CacheManager {
         // | background cleanup                                                       |
         // | periodically clears out expired stuff and enforces size limits.           |
         // ----------------------------------------------------------------------------
-        const cleanup = system.runInterval(() => {
+        const cleanup = CacheManager.#initialized ? system.runInterval(() => {
             const cacheMeta = CacheManager.#caches.get(name)
             if (cacheMeta) {
                 // local background cleanups now update deletes and cleanups stats
@@ -74,7 +95,7 @@ export class CacheManager {
                     cacheMeta.stats.deletes += cleaned
                 }
             }
-        }, Math.max(1, Math.floor(cleanupInterval / 50)))
+        }, Math.max(1, Math.floor(cleanupInterval / 50))) : null
         
         // save the metadata in our global registry.
         CacheManager.#caches.set(name, { 
@@ -92,8 +113,10 @@ export class CacheManager {
             }
         })
         
-        // make sure the global cleanup worker is running.
-        CacheManager.#startGlobalCleanup()
+        // make sure the global cleanup worker is running once initialized.
+        if (CacheManager.#initialized) {
+            CacheManager.#startGlobalCleanup()
+        }
         
         // return the public interface for this cache.
         return {

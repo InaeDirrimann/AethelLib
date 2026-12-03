@@ -1,13 +1,14 @@
 import { Kernel } from "../../../../../core/Kernel.js";
 
 export const LagCommand = {
-    name: "tps",
-    aliases: ["lag", "gc"],
+    name: "lag",
+    aliases: ["gc"],
     description: "Check server performance and TPS",
-    usage: "/ae:tps",
+    usage: "/ae:lag",
     permission: "essentials.tps",
     category: "UTILITY",
     native: true,
+    params: [],
     execute(data, player, args) {
         try {
             let tickCount = 0;
@@ -34,7 +35,8 @@ export const LagCommand = {
                 player.sendMessage(`§eUptime: §f${Math.floor(Kernel.system.currentTick / 20 / 60)} minutes`);
                 try {
                     player.sendMessage(`§eEntities: §f${Kernel.world.getDimension("overworld").getEntities().length}`);
-                } catch {
+                } catch (entityErr) {
+                    console.warn(`[LagCommand] Failed querying entity count: ${entityErr}`);
                     player.sendMessage(`§eEntities: §fUnknown`);
                 }
                 player.sendMessage(`§ePlayers: §f${Kernel.world.getAllPlayers().length}`);

@@ -1,0 +1,71 @@
+import { Kernel } from "../../core/Kernel.js";
+import { HomeStore } from "./HomeStore.js"
+import { Lang } from "../../ui-kit/Lang.js"
+import { UIUtils } from "../../ui-kit/UIUtils.js"
+
+/*
+ * HOME_ACTION_INTERFACE
+ */
+
+export async function showCreateHomeUI(player) {
+    const form = new Kernel.ModalFormData()
+        .title(Lang.GOLD + "SET HOME")
+        .textField("Anchor Name:", "e.g. Base 1")
+    
+    const res = await UIUtils.showForm(player, form)
+    if (res.canceled) {
+        const { showHomeUI } = await import("./HomeUI.js")
+        Kernel.system.run(() => showHomeUI(player))
+        return
+    }
+
+    const name = res.formValues[0]
+    if (!name || name.trim().length === 0) {
+        player.sendMessage(Lang.ERROR + "INVALID NAME: Anchor requires a label.")
+        Kernel.system.run(() => showCreateHomeUI(player))
+        return
+    }
+
+    const success = await HomeStore.setHome(player, name, player.location, player.dimension.id)
+    player.sendMessage(success 
+        ? Lang.SUCCESS + `ANCHOR SET: ${name.toUpperCase()} localized.`
+        : Lang.ERROR + "ANCHOR FAILURE: Limit reached or Kernel.system error.")
+
+    const { showHomeUI } = await import("./HomeUI.js")
+    Kernel.system.run(() => showHomeUI(player))
+}
+
+export async function showDeleteHomeUI(player) {
+    const homes = await HomeStore.getHomes(player)
+    const homeNames = Object.keys(homes)
+
+    if (homeNames.length === 0) {
+        player.sendMessage(Lang.ERROR + "NO NODES: No anchors found.")
+        const { showHomeUI } = await import("./HomeUI.js")
+        Kernel.system.run(() => showHomeUI(player))
+        return
+    }
+
+    const form = new Kernel.ActionFormData()
+        .title(Lang.ERROR + "DELETE HOME")
+        .body("Select node to purge.")
+
+    homeNames.forEach(name => form.button(`\u00A7c\u00A7l${name.toUpperCase()}`, "textures/ui/cancel"))
+    form.button("\u00A7c\u00A7l[BACK]", "textures/ui/refresh")
+
+    const res = await UIUtils.showForm(player, form)
+    if (res.canceled || res.selection === homeNames.length) {
+        const { showHomeUI } = await import("./HomeUI.js")
+        Kernel.system.run(() => showHomeUI(player))
+        return
+    }
+
+    const selected = homeNames[res.selection]
+    const success = await HomeStore.deleteHome(player, selected)
+    player.sendMessage(success 
+        ? Lang.SUCCESS + `PURGED: Anchor ${selected} removed.`
+        : Lang.ERROR + `FAILURE: Could not purge ${selected}.`)
+    
+    const { showHomeUI } = await import("./HomeUI.js")
+    Kernel.system.run(() => showHomeUI(player))
+}

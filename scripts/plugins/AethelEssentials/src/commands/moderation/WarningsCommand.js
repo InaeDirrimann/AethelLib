@@ -12,15 +12,17 @@ export const WarningsCommand = {
         { name: "player", type: "player", optional: false }
     ],
     execute(data, player, args) {
+        if (!args || !args[0]) {
+            player.sendMessage(`§c§l» §7Usage: ${this.usage}`);
+            return;
+        }
         const { player: target } = PlayerUtils.resolveFromArgs(args);
-        
-        // Handle offline players by name if needed, but standard is online resolver
-        const targetId = target ? target.id : null;
-        const targetName = target ? target.name : args[0];
+        const targetName = target ? target.name : String(args[0]);
+        const targetId = target ? target.id : PlayerUtils.getIdByName(targetName);
 
         if (!targetId) {
-             player.sendMessage("§c§l» §7Player must be online to check warnings by name in this version.");
-             return;
+            player.sendMessage(`§c§l» §7Player '${targetName}' not found.`);
+            return;
         }
         
         const warnings = WarningStore.getWarnings(targetId);

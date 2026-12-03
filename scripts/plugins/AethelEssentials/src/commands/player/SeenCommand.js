@@ -12,31 +12,31 @@ export const SeenCommand = {
         { name: "player", type: "player", optional: false }
     ],
     execute(data, player, args) {
+        if (!args || !args[0]) {
+            player.sendMessage(`§c§l» §7Usage: ${this.usage}`);
+            return;
+        }
         const { player: target } = PlayerUtils.resolveFromArgs(args);
-        
-        // This command should ideally accept offline player names too, 
-        // but resolveFromArgs only gets online ones.
-        // We'll use the raw arg to look up in the DB just in case.
-        const targetName = target ? target.name : args[0];
-        const targetId = target ? target.id : null; // In a full impl, we'd need an ID lookup by name
+        const targetName = target ? target.name : String(args[0]);
 
         if (target) {
             player.sendMessage(`§a§l» §f${target.name} §7is currently §aONLINE§7.`);
             return;
         }
-        
-        player.sendMessage(`§c§l» §7Offline player lookup by name is not fully supported in this version without an ID index. (Requested: ${targetName})`);
-        
-        /* 
-        // Ideal implementation if we had an ID->Name index:
-        const data = SeenStore.getPlayerData(resolvedId);
-        if (!data || data.lastSeen === 0) {
+
+        const resolvedId = PlayerUtils.getIdByName(targetName);
+        if (!resolvedId) {
             player.sendMessage(`§c§l» §7Player '${targetName}' has no recorded login data.`);
             return;
         }
-        
-        const lastSeenDate = new Date(data.lastSeen).toLocaleString();
-        player.sendMessage(`§a§l» §f${data.name} §7was last seen on §e${lastSeenDate}§7.`);
-        */
+
+        const seenData = SeenStore.getPlayerData(resolvedId);
+        if (!seenData || seenData.lastSeen === 0) {
+            player.sendMessage(`§c§l» §7Player '${targetName}' has no recorded login data.`);
+            return;
+        }
+
+        const lastSeenDate = new Date(seenData.lastSeen).toLocaleString();
+        player.sendMessage(`§a§l» §f${seenData.name || targetName} §7was last seen on §e${lastSeenDate}§7.`);
     }
 };

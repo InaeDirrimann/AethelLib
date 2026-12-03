@@ -38,9 +38,17 @@ export const SpeedCommand = {
         } else {
             // Fallback to speed effect
             if (speed > 1) {
-                try { target.runCommand(`effect @s speed 99999 ${Math.floor(speed) - 1} true`); } catch (e) {}
+                try {
+                    target.runCommand(`effect @s speed 99999 ${Math.floor(speed) - 1} true`);
+                } catch (e) {
+                    console.warn(`[SpeedCommand] Failed applying speed effect to ${target.name}: ${e}`);
+                }
             } else {
-                try { target.runCommand(`effect @s speed 0 0`); } catch (e) {}
+                try {
+                    target.runCommand(`effect @s speed 0 0`);
+                } catch (e) {
+                    console.warn(`[SpeedCommand] Failed clearing speed effect on ${target.name}: ${e}`);
+                }
             }
         }
 

@@ -1,5 +1,6 @@
 import { Kernel } from "../Kernel.js";
 import { JournaledDb } from "../datastore/JournaledDatabase.js";
+import { CacheManager, PlayerCache } from "../cache/CacheManager.js";
 
 /*
  * CleanupService
@@ -132,14 +133,8 @@ export class CleanupService {
     cleanupPlayerData(playerId) {
         // Clear per-player cached data
         try {
-            const CacheManager = Kernel.get("cache");
-            if (CacheManager && typeof CacheManager.invalidate === "function") {
-                const playerCaches = ["playerCache", "PlayerCache"];
-                for (const cacheName of playerCaches) {
-                    try {
-                        CacheManager.invalidate(cacheName, playerId);
-                    } catch (_) {}
-                }
+            if (PlayerCache && typeof PlayerCache.delete === "function") {
+                PlayerCache.delete(playerId);
             }
         } catch (error) {
             console.error(`[CleanupService] PLAYER_CACHE_CLEAR_FAILURE for ${playerId}: ${error}`);
@@ -242,9 +237,10 @@ export class CleanupService {
 
         // Notify CacheManager to clear all caches
         try {
-            const CacheManager = Kernel.get("cache");
-            if (CacheManager && typeof CacheManager.clearAll === "function") {
-                CacheManager.clearAll();
+            if (CacheManager && typeof CacheManager.caches === "object") {
+                for (const cache of CacheManager.caches.values()) {
+                    if (typeof cache.clear === "function") cache.clear();
+                }
             }
         } catch (error) {
             console.error(`[CleanupService] CACHE_FLUSH_FAILURE: ${error}`);
@@ -267,11 +263,19 @@ export class CleanupService {
      */
     shutdown() {
         if (this.playerLeaveSubscription) {
-            try { Kernel.world.afterEvents.playerLeave.unsubscribe(this.playerLeaveSubscription); } catch(e) {}
+            try {
+                Kernel.world.afterEvents.playerLeave.unsubscribe(this.playerLeaveSubscription);
+            } catch (e) {
+                console.warn(`[CleanupService] Failed to unsubscribe playerLeave: ${e}`);
+            }
             this.playerLeaveSubscription = null;
         }
         if (this.cleanupIntervalId) {
-            try { Kernel.system.clearRun(this.cleanupIntervalId); } catch(e) {}
+            try {
+                Kernel.system.clearRun(this.cleanupIntervalId);
+            } catch (e) {
+                console.warn(`[CleanupService] Failed to clear cleanupIntervalId: ${e}`);
+            }
             this.cleanupIntervalId = null;
         }
         this._isInitialized = false;

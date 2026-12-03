@@ -1,6 +1,6 @@
 import { Kernel } from "../Kernel.js";
 import { Configuration } from "../../Configuration.js";
-import { SpatialCache } from "../../systems/protection/SpatialCache.js";
+import { SpatialCache } from "../../features/protection/SpatialCache.js";
 
 const PERMISSIONS = { BUILD: 1, CONTAINERS: 2, DOORS: 4, REDSTONE: 8, MOB_INTERACT: 16, CRAFTING: 32 };
 const CONTAINER_BLOCKS = new Set(["chest", "barrel", "shulker", "hopper", "dropper", "dispenser", "furnace", "smoker", "brewing_stand"]);

@@ -86,7 +86,9 @@ export const main = {
                             z: loc.z
                         });
                         victim.dimension.playSound("random.orb", loc, { pitch: 1.8, volume: 0.6 });
-                    } catch (_) {}
+                    } catch (fxErr) {
+                        console.warn(`[AethelWhackies] Himmelsspalter FX error: ${fxErr}`);
+                    }
                 }
             },
             onKill(event, killer, victim, weapon, ctx) {
@@ -156,7 +158,11 @@ export const main = {
                 }
 
                 // Set ablaze
-                try { victim.setOnFire(burnDuration, true); } catch (_) {}
+                try {
+                    victim.setOnFire(burnDuration, true);
+                } catch (fireErr) {
+                    console.warn(`[AethelWhackies] Failed setting victim on fire: ${fireErr}`);
+                }
 
                 // Multiplier against fire beasts
                 let finalDamage = extraDamage;
@@ -197,12 +203,18 @@ export const main = {
                             for (const ent of nearby) {
                                 if (ent.isValid && ent.id !== attacker.id && ent.id !== victim.id) {
                                     registry.applyBonusDamage(ent, 4, { cause: "entityAttack", damagingEntity: attacker });
-                                    try { ent.setOnFire(4, true); } catch (_) {}
+                                    try {
+                                        ent.setOnFire(4, true);
+                                    } catch (aoeFireErr) {
+                                        console.warn(`[AethelWhackies] AOE setOnFire failed: ${aoeFireErr}`);
+                                    }
                                     if (++hitCount >= 3) break; // Hard cap AOE targets to protect CPU
                                 }
                             }
                         }
-                    } catch (_) {}
+                    } catch (fxErr) {
+                        console.warn(`[AethelWhackies] Lohenklinge FX error: ${fxErr}`);
+                    }
                 }
             },
             onKill(event, killer, victim, weapon, ctx) {
@@ -297,7 +309,9 @@ export const main = {
                         }
                     }
                 }
-            } catch (_) {}
+            } catch (loopErr) {
+                console.warn(`[AethelWhackies] Passive effect loop error: ${loopErr}`);
+            }
         }, 20); // 1Hz check
 
         // 5. Initialize the particle trail ticker (4-tick low-lag throttle)

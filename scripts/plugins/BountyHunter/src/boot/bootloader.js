@@ -1,7 +1,7 @@
 import { BountyData } from "../storage/BountyData.js";
 import { EconomyBridge } from "../economy/EconomyBridge.js";
 import { BountySystem } from "../systems/BountySystem.js";
-import { getKillstreak } from "../../../../systems/combat/Killstreaks.js";
+import { getKillstreak } from "../../../../features/combat/Killstreaks.js";
 import { PlayerUtils } from "../../../../utils/PlayerUtils.js";
 
 let pluginContext = null;
@@ -49,7 +49,7 @@ export function boot(context) {
                             const { KILLSTREAK_CONFIG } = await import("../../../../data/KillstreakConfig.js");
                             let autoAmount = 0;
                             for (const tier of KILLSTREAK_CONFIG.tiers) {
-                                if (streak >= tier.min_streak) {
+                                if (streak === tier.min_streak) {
                                     autoAmount = tier.min_streak * 50;
                                     break;
                                 }

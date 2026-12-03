@@ -23,12 +23,20 @@ class JournaledDatabase {
         this.journal = new Map();
         this.isDirty = false;
         this.flushIntervalId = null;
+        this._isInitialized = false;
+    }
 
-        // Register shutdown subscriber to prevent catastrophic data loss on termination
-        Kernel.system.beforeEvents.shutdown.subscribe(() => {
-            this.flush();
-            Database.flushAll();
-        });
+    init() {
+        if (this._isInitialized) return;
+        this._isInitialized = true;
+
+        const shutdownEvent = Kernel.system?.beforeEvents?.shutdown || Kernel.system?.beforeEvents?.watchdogTerminate;
+        if (shutdownEvent && typeof shutdownEvent.subscribe === "function") {
+            shutdownEvent.subscribe(() => {
+                this.flush();
+                Database.flushAll();
+            });
+        }
     }
 
     /**
@@ -254,7 +262,11 @@ class JournaledDatabase {
      * DOES NOT PROMISE:
      * - Memory journaling bypass (this method writes directly to the primary database, skipping the memory journal).
      */
-    setSharded(collection, id, value) { return Database.setSharded(collection, id, value); }
+    setSharded(collection, id, value) {
+        this.journal.delete(`${collection}:item:${id}`);
+        this.journal.delete(`${collection}:index`);
+        return Database.setSharded(collection, id, value);
+    }
 
     /**
      * EXPECTS:
@@ -267,7 +279,11 @@ class JournaledDatabase {
      * DOES NOT PROMISE:
      * - Memory journaling bypass (this method deletes directly in the primary database, skipping the memory journal).
      */
-    deleteSharded(collection, id) { return Database.deleteSharded(collection, id); }
+    deleteSharded(collection, id) {
+        this.journal.delete(`${collection}:item:${id}`);
+        this.journal.delete(`${collection}:index`);
+        return Database.deleteSharded(collection, id);
+    }
 
     /**
      * Calculates the approximate memory footprint of both the journal buffer and Database cache.
